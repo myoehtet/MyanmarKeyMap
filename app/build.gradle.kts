@@ -2,13 +2,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 android {
     namespace = "com.example.myanmarkeymap"
     compileSdk = 35
-    defaultConfig {
-        applicationId = "com.example.myanmarkeymap"
-        minSdk = 26
-        targetSdk = 35
-        versionCode = 8
-        versionName = "0.3.5"
-    }
+    defaultConfig { applicationId = "com.example.myanmarkeymap"; minSdk = 26; targetSdk = 35; versionCode = 8; versionName = "0.3.4" }
     signingConfigs {
         create("personalRelease") {
             val signingPath = System.getenv("MM_KEYSTORE_PATH")

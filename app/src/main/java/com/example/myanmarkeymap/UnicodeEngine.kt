@@ -6,12 +6,16 @@ class UnicodeEngine {
     val isEmpty get() = raw.isEmpty()
     private fun base(c: Char) = c in '\u1000'..'\u102A' || c == '\u103F'
     fun accepts(c: Char): Boolean = base(c) || c in '\u102B'..'\u103E'
+    // A leading e is an unfinished visual-order prefix, not editor text.
+    // Never expose an isolated U+1031 to an editor while waiting for its base.
+    val hasBase get() = raw.any(::base)
+    fun editorText(): String = if (!hasBase && raw.contains('ေ')) "" else text()
     fun clear() = raw.clear()
     fun backspace(): Boolean { if (raw.isEmpty()) return false; raw.removeAt(raw.lastIndex); return true }
     // A fresh pre-vowel starts a new syllable unless after a stack marker.
     fun needsBoundary(c: Char): Boolean {
         if (raw.isEmpty()) return false
-        if (c == 'ေ') return raw.any(::base) && raw.last() != '္'
+        if (c == 'ေ') return raw.contains('ေ') || (raw.any(::base) && raw.last() != '္')
         if (base(c)) return raw.any(::base) && raw.last() != '္' && !(raw.last() == 'ေ' && raw.getOrNull(raw.lastIndex-1) == '္')
         return false
     }
@@ -23,6 +27,12 @@ class UnicodeEngine {
         for (c in raw) {
             if (c == 'ေ') { pendingE = true; continue }
             out.add(c)
+        }
+        val firstBase = out.indexOfFirst(::base)
+        if (firstBase > 0 && out.subList(0, firstBase).all { it in 'ျ'..'ှ' }) {
+            val prefix = out.subList(0, firstBase).toList()
+            repeat(firstBase) { out.removeAt(0) }
+            out.addAll(1, prefix)
         }
         if (pendingE) {
             val lastBase = out.indexOfLast(::base)

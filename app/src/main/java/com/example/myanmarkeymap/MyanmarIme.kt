@@ -66,12 +66,29 @@ class MyanmarIme : InputMethodService() {
         catch (e: IllegalArgumentException) { imm.showInputMethodPicker() }
     }
     private val consumed = mutableSetOf<Pair<Int,Int>>()
-    private fun finishComposition() { currentInputConnection?.finishComposingText(); engine.clear() }
+    private var rendered = ""
+    private fun finishComposition() {
+        if (rendered.isNotEmpty()) currentInputConnection?.finishComposingText()
+        rendered = ""
+        engine.clear()
+    }
+    private fun renderComposition(ic: android.view.inputmethod.InputConnection) {
+        val next = engine.editorText()
+        if (next == rendered) return
+        if (!ic.setComposingText(next, 1)) {
+            engine.clear()
+            rendered = ""
+            return
+        }
+        rendered = next
+        if (next.isEmpty()) ic.finishComposingText()
+    }
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
         editing = true
         connected = hasHardware()
         engine.clear()
+        rendered = ""
         val type = attribute?.inputType ?: 0
         val cls = type and InputType.TYPE_MASK_CLASS
         val variation = type and InputType.TYPE_MASK_VARIATION
@@ -87,7 +104,21 @@ class MyanmarIme : InputMethodService() {
     override fun onEvaluateFullscreenMode(): Boolean = false
     override fun onUpdateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
         super.onUpdateSelection(oldSelStart,oldSelEnd,newSelStart,newSelEnd,candidatesStart,candidatesEnd)
-        if (!engine.isEmpty && (newSelStart != candidatesEnd || newSelEnd != candidatesEnd)) finishComposition()
+        if (engine.isEmpty) return
+        // A pending visual prefix has no composing span; a delayed callback
+        // from the previous syllable must not discard it.
+        if (rendered.isEmpty()) {
+            if (newSelStart != newSelEnd) finishComposition()
+            return
+        }
+        if (candidatesEnd >= 0 && newSelStart == candidatesEnd && newSelEnd == candidatesEnd) return
+        // Selection callbacks are asynchronous. Check the current editor before
+        // treating an old callback as a cursor move.
+        val ic = currentInputConnection
+        val extracted = ic?.getExtractedText(android.view.inputmethod.ExtractedTextRequest(), 0)
+        if (extracted != null && extracted.selectionStart == extracted.selectionEnd &&
+            ic?.getTextBeforeCursor(rendered.length, 0)?.toString() == rendered) return
+        finishComposition()
     }
     private fun physicalKey(code: Int): Char? = when (code) {
         in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_Z -> 'a' + (code-KeyEvent.KEYCODE_A)
@@ -111,15 +142,22 @@ class MyanmarIme : InputMethodService() {
         }
         val ic = currentInputConnection ?: return super.onKeyDown(keyCode,event)
         if (!myanmar || !permitted || event.isCtrlPressed || event.isAltPressed || event.isMetaPressed) { finishComposition(); return super.onKeyDown(keyCode,event) }
-        if (keyCode == KeyEvent.KEYCODE_DEL && engine.backspace()) { ic.setComposingText(engine.text(),1); if (engine.isEmpty) ic.finishComposingText(); return handled() }
+        if (keyCode == KeyEvent.KEYCODE_DEL && engine.backspace()) {
+            ic.beginBatchEdit()
+            try { renderComposition(ic) } finally { ic.endBatchEdit() }
+            return handled()
+        }
         val key = physicalKey(keyCode)
         val mapped = key?.let { MyanmarLayout.map(it,event.isShiftPressed) }
         if (mapped != null) {
-            if (engine.accepts(mapped)) {
-                if (engine.needsBoundary(mapped)) finishComposition()
-                engine.add(mapped)
-                ic.setComposingText(engine.text(),1)
-            } else { finishComposition(); ic.commitText(mapped.toString(),1) }
+            ic.beginBatchEdit()
+            try {
+                if (engine.accepts(mapped)) {
+                    if (engine.needsBoundary(mapped)) finishComposition()
+                    engine.add(mapped)
+                    renderComposition(ic)
+                } else { finishComposition(); ic.commitText(mapped.toString(),1) }
+            } finally { ic.endBatchEdit() }
             return handled()
         }
         if (!KeyEvent.isModifierKey(keyCode)) finishComposition()
