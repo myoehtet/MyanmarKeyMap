@@ -141,7 +141,7 @@ class SettingsActivity : Activity() {
 
     private fun actionButton(label: String, action: () -> Unit) = Button(this).apply {
         text = label
-        allCaps = false
+        isAllCaps = false
         setTextColor(Color.WHITE)
         textSize = 14f
         setTypeface(typeface, Typeface.BOLD)
