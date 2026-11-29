@@ -139,9 +139,10 @@ class MainActivity : Activity() {
         card.setPadding(dp(22), dp(22), dp(22), dp(22))
 
         val badge = ImageView(this).apply {
-            setImageResource(R.drawable.ic_keyboard_badge)
-            background = circleDrawable("#5B6075")
-            setPadding(dp(14), dp(14), dp(14), dp(14))
+            setImageResource(R.drawable.custom_keymap_logo)
+            background = circleDrawable("#FFFFFF")
+            clipToOutline = false
+            setPadding(dp(8), dp(8), dp(8), dp(8))
         }
         card.addView(badge, LinearLayout.LayoutParams(dp(88), dp(88)))
 

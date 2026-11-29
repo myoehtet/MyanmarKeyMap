@@ -60,7 +60,7 @@ class SettingsActivity : Activity() {
 
         root.addView(space(16))
         root.addView(sectionCard("About").apply {
-            addView(textLine("Version", "0.3.5"))
+            addView(textLine("Version", "0.3.7"))
             addView(space(8))
             addView(textLine("Mode", "Physical Keyboard Only"))
             addView(space(8))
