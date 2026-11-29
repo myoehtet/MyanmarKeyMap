@@ -68,12 +68,15 @@ class MyanmarIme : InputMethodService() {
     private val consumed = mutableSetOf<Pair<Int,Int>>()
     private var rendered = ""
     private fun finishComposition() {
-        if (rendered.isNotEmpty()) currentInputConnection?.finishComposingText()
+        if (rendered.isNotEmpty()) {
+            if (!engine.hasBase && rendered.startsWith("\u25CC")) currentInputConnection?.setComposingText("", 1)
+            currentInputConnection?.finishComposingText()
+        }
         rendered = ""
         engine.clear()
     }
     private fun renderComposition(ic: android.view.inputmethod.InputConnection) {
-        val next = engine.editorText()
+        val next = engine.editorText(prefs.getBoolean("preview_e", false))
         if (next == rendered) return
         if (!ic.setComposingText(next, 1)) {
             engine.clear()

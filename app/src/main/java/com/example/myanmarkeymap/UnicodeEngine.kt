@@ -9,7 +9,9 @@ class UnicodeEngine {
     // A leading e is an unfinished visual-order prefix, not editor text.
     // Never expose an isolated U+1031 to an editor while waiting for its base.
     val hasBase get() = raw.any(::base)
-    fun editorText(): String = if (!hasBase && raw.contains('ေ')) "" else text()
+    fun editorText(preview: Boolean = false): String = if (!hasBase && raw.contains('ေ')) {
+        if (preview) "\u25CC" + text() else ""
+    } else text()
     fun clear() = raw.clear()
     fun backspace(): Boolean { if (raw.isEmpty()) return false; raw.removeAt(raw.lastIndex); return true }
     // A fresh pre-vowel starts a new syllable unless after a stack marker.

@@ -35,5 +35,9 @@
                 android:name="android.view.im"
                 android:resource="@xml/input_method" />
         </service>
+        <receiver android:name=".LayoutReceiver" android:exported="true" android:label="Myanmar KeyMap">
+            <intent-filter><action android:name="android.hardware.input.action.QUERY_KEYBOARD_LAYOUTS" /></intent-filter>
+            <meta-data android:name="android.hardware.input.metadata.KEYBOARD_LAYOUTS" android:resource="@xml/physical_layouts" />
+        </receiver>
     </application>
 </manifest>

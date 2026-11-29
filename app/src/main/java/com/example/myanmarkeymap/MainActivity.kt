@@ -99,6 +99,8 @@ class MainActivity : Activity() {
         root.addView(space(16))
         root.addView(statsRow())
         root.addView(space(16))
+        root.addView(modesCard())
+        root.addView(space(16))
         root.addView(setupCard())
         root.addView(space(16))
         root.addView(shortcutsCard())
@@ -190,6 +192,23 @@ class MainActivity : Activity() {
 
         card.addView(row)
         return card
+    }
+
+    private fun modesCard(): View {
+        val panel = card("#ECEAEC", 24)
+        panel.setPadding(dp(20), dp(20), dp(20), dp(20))
+        panel.addView(title("Typing modes"))
+        panel.addView(space(12))
+        panel.addView(title("Gboard Compatible (experimental)"))
+        panel.addView(subtitle("Select Gboard and its Burmese language, then choose Myanmar3 (KeyMap) for the connected keyboard in Android settings. Dictionary and visual-order typing depend on Gboard."))
+        panel.addView(actionChip("Select Gboard / input method") { showInputMethodPicker() })
+        panel.addView(actionChip("Choose physical layout") { openPhysicalKeyboardSettings() })
+        panel.addView(space(16))
+        panel.addView(title("Smart Unicode Mode"))
+        panel.addView(subtitle("Select Myanmar KeyMap as input method. Set physical layout to English (US) for this mode. Gboard dictionary is not available here."))
+        panel.addView(actionChip("Enable Smart Unicode IME") { openInputSettings() })
+        panel.addView(actionChip("Select Myanmar KeyMap") { showInputMethodPicker() })
+        return panel
     }
 
     private fun statsRow(): View {
