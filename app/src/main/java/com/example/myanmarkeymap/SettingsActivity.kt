@@ -43,12 +43,7 @@ class SettingsActivity : Activity() {
                 "When the physical keyboard disconnects, switch back to Gboard.",
                 prefs.getBoolean("return_gboard", true)
             ) { prefs.edit().putBoolean("return_gboard", it).apply() })
-            addView(space(12))
-            addView(toggleRow(
-                "Start in Myanmar mode",
-                "Open the hardware layout in Myanmar mode by default.",
-                prefs.getBoolean("start_myanmar", true)
-            ) { prefs.edit().putBoolean("start_myanmar", it).apply() })
+
         })
 
         root.addView(space(16))
@@ -141,7 +136,7 @@ class SettingsActivity : Activity() {
 
     private fun actionButton(label: String, action: () -> Unit) = Button(this).apply {
         text = label
-        isAllCaps = false
+        setAllCaps(false)
         setTextColor(Color.WHITE)
         textSize = 14f
         setTypeface(typeface, Typeface.BOLD)
