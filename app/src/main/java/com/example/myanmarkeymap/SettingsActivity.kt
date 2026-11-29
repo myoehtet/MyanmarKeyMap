@@ -47,10 +47,6 @@ class SettingsActivity : Activity() {
         })
 
         root.addView(space(16))
-        root.addView(sectionCard("Smart Unicode preview").apply {
-            addView(toggleRow("Show pending e (experimental)", "Show a dotted-circle e while waiting for the consonant. Turn off if an app commits the preview unexpectedly.", prefs.getBoolean("preview_e", false)) { prefs.edit().putBoolean("preview_e", it).apply() })
-        })
-        root.addView(space(16))
         root.addView(sectionCard("Keyboard setup").apply {
             addView(actionButton("Enable keyboard") { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) })
             addView(space(10))
@@ -64,9 +60,11 @@ class SettingsActivity : Activity() {
 
         root.addView(space(16))
         root.addView(sectionCard("About").apply {
-            addView(textLine("Version", "0.4.0"))
+            addView(textLine("Version", "0.5.1"))
             addView(space(8))
-            addView(textLine("Mode", "Dual Mode"))
+            addView(textLine("Mode", "Physical Keyboard Only"))
+            addView(space(8))
+            addView(textLine("Pre-vowel preview", "Automatic"))
             addView(space(8))
             addView(textLine("Touch input", "Keep using Gboard"))
             addView(space(8))

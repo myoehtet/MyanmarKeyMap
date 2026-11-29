@@ -69,9 +69,9 @@ class MainActivity : Activity() {
         }
 
         heroSubtitle.text = if (devices.isEmpty()) {
-            "Connect your USB or Bluetooth keyboard, then choose Myanmar KeyMap from Android keyboard settings."
+            "Connect your USB or Bluetooth keyboard, then choose myoehtet keymap from Android keyboard settings."
         } else {
-            "Physical keyboard detected. Select Myanmar KeyMap for hardware typing. Switch to Gboard for touch input."
+            "Physical keyboard detected. Select myoehtet keymap for hardware typing. Switch to Gboard for touch input."
         }
 
         val currentMode = if (prefs.getBoolean("return_gboard", true)) {
@@ -99,8 +99,6 @@ class MainActivity : Activity() {
         root.addView(space(16))
         root.addView(statsRow())
         root.addView(space(16))
-        root.addView(modesCard())
-        root.addView(space(16))
         root.addView(setupCard())
         root.addView(space(16))
         root.addView(shortcutsCard())
@@ -119,7 +117,7 @@ class MainActivity : Activity() {
         }
 
         row.addView(TextView(this).apply {
-            text = "Myanmar KeyMap"
+            text = "myoehtet keymap"
             setTextColor(Color.parseColor("#252430"))
             setTypeface(typeface, Typeface.BOLD)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
@@ -194,23 +192,6 @@ class MainActivity : Activity() {
         return card
     }
 
-    private fun modesCard(): View {
-        val panel = card("#ECEAEC", 24)
-        panel.setPadding(dp(20), dp(20), dp(20), dp(20))
-        panel.addView(title("Typing modes"))
-        panel.addView(space(12))
-        panel.addView(title("Gboard Compatible (experimental)"))
-        panel.addView(subtitle("Select Gboard and its Burmese language, then choose Myanmar3 (KeyMap) for the connected keyboard in Android settings. Dictionary and visual-order typing depend on Gboard."))
-        panel.addView(actionChip("Select Gboard / input method") { showInputMethodPicker() })
-        panel.addView(actionChip("Choose physical layout") { openPhysicalKeyboardSettings() })
-        panel.addView(space(16))
-        panel.addView(title("Smart Unicode Mode"))
-        panel.addView(subtitle("Select Myanmar KeyMap as input method. Set physical layout to English (US) for this mode. Gboard dictionary is not available here."))
-        panel.addView(actionChip("Enable Smart Unicode IME") { openInputSettings() })
-        panel.addView(actionChip("Select Myanmar KeyMap") { showInputMethodPicker() })
-        return panel
-    }
-
     private fun statsRow(): View {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         row.addView(statCard("Included layout", "1", R.drawable.ic_manage_24), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -258,9 +239,9 @@ class MainActivity : Activity() {
 
         card.addView(stepItem(1, "Connect your USB or Bluetooth keyboard"))
         card.addView(space(10))
-        card.addView(stepItem(2, "Enable Myanmar KeyMap in Android keyboard settings"))
+        card.addView(stepItem(2, "Enable myoehtet keymap in Android keyboard settings"))
         card.addView(space(10))
-        card.addView(stepItem(3, "Select Myanmar KeyMap for hardware typing; switch to Gboard for touch input"))
+        card.addView(stepItem(3, "Select myoehtet keymap for hardware typing; set its physical layout to English (US)."))
         card.addView(space(16))
 
         val chips = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }

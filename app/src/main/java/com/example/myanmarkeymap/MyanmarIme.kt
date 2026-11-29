@@ -68,15 +68,17 @@ class MyanmarIme : InputMethodService() {
     private val consumed = mutableSetOf<Pair<Int,Int>>()
     private var rendered = ""
     private fun finishComposition() {
+        val ic = currentInputConnection
         if (rendered.isNotEmpty()) {
-            if (!engine.hasBase && rendered.startsWith("\u25CC")) currentInputConnection?.setComposingText("", 1)
-            currentInputConnection?.finishComposingText()
+            // Discard unfinished visual prefixes rather than committing a dotted circle.
+            if (engine.isPendingPrefix) ic?.setComposingText("", 1)
+            ic?.finishComposingText()
         }
         rendered = ""
         engine.clear()
     }
     private fun renderComposition(ic: android.view.inputmethod.InputConnection) {
-        val next = engine.editorText(prefs.getBoolean("preview_e", false))
+        val next = engine.editorText()
         if (next == rendered) return
         if (!ic.setComposingText(next, 1)) {
             engine.clear()
@@ -121,6 +123,13 @@ class MyanmarIme : InputMethodService() {
         val extracted = ic?.getExtractedText(android.view.inputmethod.ExtractedTextRequest(), 0)
         if (extracted != null && extracted.selectionStart == extracted.selectionEnd &&
             ic?.getTextBeforeCursor(rendered.length, 0)?.toString() == rendered) return
+        if (engine.isPendingPrefix && candidatesStart < 0) {
+            // Editor has already discarded or committed its composing span.
+            // Do not replace an unrelated selection at the new cursor.
+            engine.clear()
+            rendered = ""
+            return
+        }
         finishComposition()
     }
     private fun physicalKey(code: Int): Char? = when (code) {

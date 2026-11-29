@@ -3,7 +3,7 @@
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="Myanmar KeyMap"
+        android:label="myoehtet keymap"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
@@ -16,7 +16,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:label="Myanmar KeyMap">
+            android:label="myoehtet keymap">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -26,7 +26,7 @@
         <service
             android:name=".MyanmarIme"
             android:exported="true"
-            android:label="Myanmar KeyMap"
+            android:label="myoehtet keymap"
             android:permission="android.permission.BIND_INPUT_METHOD">
             <intent-filter>
                 <action android:name="android.view.InputMethod" />
@@ -35,9 +35,5 @@
                 android:name="android.view.im"
                 android:resource="@xml/input_method" />
         </service>
-        <receiver android:name=".LayoutReceiver" android:exported="true" android:label="Myanmar KeyMap">
-            <intent-filter><action android:name="android.hardware.input.action.QUERY_KEYBOARD_LAYOUTS" /></intent-filter>
-            <meta-data android:name="android.hardware.input.metadata.KEYBOARD_LAYOUTS" android:resource="@xml/physical_layouts" />
-        </receiver>
     </application>
 </manifest>

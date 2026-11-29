@@ -7,11 +7,10 @@ class UnicodeEngine {
     private fun base(c: Char) = c in '\u1000'..'\u102A' || c == '\u103F'
     fun accepts(c: Char): Boolean = base(c) || c in '\u102B'..'\u103E'
     // A leading e is an unfinished visual-order prefix, not editor text.
-    // Never expose an isolated U+1031 to an editor while waiting for its base.
+    // Show a dotted-circle composing preview, never a committed prefix.
     val hasBase get() = raw.any(::base)
-    fun editorText(preview: Boolean = false): String = if (!hasBase && raw.contains('ေ')) {
-        if (preview) "\u25CC" + text() else ""
-    } else text()
+    val isPendingPrefix get() = !hasBase && raw.isNotEmpty()
+    fun editorText(): String = if (isPendingPrefix) "\u25CC" + text() else text()
     fun clear() = raw.clear()
     fun backspace(): Boolean { if (raw.isEmpty()) return false; raw.removeAt(raw.lastIndex); return true }
     // A fresh pre-vowel starts a new syllable unless after a stack marker.
